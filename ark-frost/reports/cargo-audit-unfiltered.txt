@@ -1,0 +1,13 @@
+      Loaded 1641 security advisories (from /home/user/.cargo/advisory-db)
+    Scanning /home/user/ark-frost/Cargo.lock for vulnerabilities (92 crate dependencies)
+Crate:     curve25519-dalek
+Version:   4.1.3
+Title:     Scalar Multiplication Arithmetic Bug in AVX-512 Backend
+Date:      2026-11-29
+ID:        RUSTSEC-2026-0620
+URL:       https://rustsec.org/advisories/RUSTSEC-2026-0620
+Solution:  Upgrade to >=5.1.0 (patched)
+
+error: 1 vulnerability found!
+
+exit status: 1 (expected 1; exception intentionally not loaded)

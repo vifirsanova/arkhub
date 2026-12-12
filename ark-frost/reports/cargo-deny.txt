@@ -1,0 +1,15 @@
+Report summary (reconstructed from the first command's captured console output):
+Command: cargo-deny 0.22.2, `cargo deny check`.
+Exit status: 1.
+error[vulnerability]: RUSTSEC-2026-0620, curve25519-dalek 4.1.3
+Dependency: frost-ed25519 3.0.0 requires curve25519-dalek =4.1.3.
+Multiple-versions warnings: block-buffer, cpufeatures, crypto-common,
+curve25519-dalek, digest, fiat-crypto, getrandom, sha2, syn.
+Result: advisories FAILED, bans ok, licenses ok, sources ok.
+No RUSTSEC advisory was ignored.
+
+The first console run had additionally warned of an unused ISC allowance;
+that allowance was subsequently removed. A rerun after this policy-only
+change timed out while reading the advisory database. This is a reconstructed
+summary, not the original full raw output; repeat `cargo deny check` on the
+release host. The stored `cargo-audit.txt` is the raw first run.

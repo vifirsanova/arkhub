@@ -1,0 +1,48 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.33s
+     Running unittests src/lib.rs (target/debug/build/frost-demo/61360fbe21f79f89/out/frost_demo-61360fbe21f79f89)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/tui.rs (target/debug/build/frost-demo/53e0b55d58f673b2/out/tui-53e0b55d58f673b2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/protocol.rs (target/debug/build/frost-demo/30ae6da81bcc6194/out/protocol-30ae6da81bcc6194)
+
+running 14 tests
+test concurrent_duplicate_is_reserved_once ... ok
+test aggregation_rejects_insufficient_and_tampered_shares ... ok
+test dkg_insufficient_participants ... ok
+test dkg_full_cycle ... ok
+test fallible_rng_returns_error ... ok
+test invalid_identifier_and_missing_commitment ... ok
+test nonce_replay_child ... ok
+
+running 1 test
+test nonce_replay_child ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.01s
+
+test nonce_replay_across_process_restart ... ok
+test persistent_nonce_reuse_detected ... ok
+test registry_corruption_fails_closed ... ok
+test refresh_cycle_preserves_group_key ... ok
+test save_load_corrupted_file ... ok
+test zeroize_on_drop_types ... ok
+test save_load_key_package ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s
+
+   Doc-tests frost_demo
+
+running 1 test
+test src/lib.rs - SigningNonces (line 88) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.20s
+
+
+exit status: 0

@@ -1,0 +1,5 @@
+[advisories]
+# Accepted by the requester for 4.1.3 only when all build workspaces enforce
+# serial. Review by 2027-03-01; cargo-audit does NOT enforce this date.
+# CI MUST run scripts/check-risk-policy.py before cargo-audit.
+ignore = ["RUSTSEC-2026-0620"]

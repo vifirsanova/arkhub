@@ -1,0 +1,4 @@
+serial: accepted
+missing: rejected
+avx512: rejected
+conflicting: rejected

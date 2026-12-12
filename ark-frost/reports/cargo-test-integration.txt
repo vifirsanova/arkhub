@@ -1,0 +1,28 @@
+   Compiling frost-demo v0.2.0 (/home/user/ark-frost)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 41.03s
+     Running tests/protocol.rs (target/debug/build/frost-demo/30ae6da81bcc6194/out/protocol-30ae6da81bcc6194)
+
+running 14 tests
+test concurrent_duplicate_is_reserved_once ... ok
+test aggregation_rejects_insufficient_and_tampered_shares ... ok
+test dkg_insufficient_participants ... ok
+test dkg_full_cycle ... ok
+test fallible_rng_returns_error ... ok
+test invalid_identifier_and_missing_commitment ... ok
+test nonce_replay_child ... ok
+
+running 1 test
+test nonce_replay_child ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.01s
+
+test nonce_replay_across_process_restart ... ok
+test persistent_nonce_reuse_detected ... ok
+test refresh_cycle_preserves_group_key ... ok
+test registry_corruption_fails_closed ... ok
+test save_load_corrupted_file ... ok
+test zeroize_on_drop_types ... ok
+test save_load_key_package ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+
