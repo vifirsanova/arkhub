@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>«Арк» storage — encrypted KV demo</title>
+<style>
+  :root {
+    --bg: #0f1218; --panel: #161b24; --line: #263040; --text: #e6ebf2; --muted: #8a97a8;
+    --accent: #4ea1ff; --nonce: #4ea1ff; --ct: #f0b429; --tag: #b388ff; --ok: #3ddc97; --bad: #ff6b6b;
+    --demo: #ff8c42;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 14px 22px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  .badge { background: var(--demo); color: #1a1200; font-weight: 700; font-size: 11px; letter-spacing: .08em; padding: 3px 8px; border-radius: 999px; }
+  .state { margin-left: auto; font-size: 12px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+  .state b { color: var(--text); font-weight: 600; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--bad); margin-right: 5px; vertical-align: middle; }
+  .dot.on { background: var(--ok); }
+  main { display: grid; grid-template-columns: minmax(360px, 420px) 1fr; gap: 18px; padding: 18px 22px; align-items: start; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  .card h2 span { color: var(--accent); margin-right: 6px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 3px; }
+  input[type=text], input[type=number] { width: 100%; background: #0b0e14; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  button { background: #1f2a3a; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; cursor: pointer; font: inherit; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #04101f; border-color: var(--accent); font-weight: 600; }
+  button.danger { border-color: var(--demo); color: var(--demo); }
+  button.small { padding: 4px 9px; font-size: 12px; }
+  pre, code { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  pre { background: #0b0e14; border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px; margin: 8px 0 0; white-space: pre-wrap; word-break: break-all; }
+  .muted { color: var(--muted); }
+  .banner { border-radius: 6px; padding: 8px 11px; margin-top: 10px; font-size: 13px; display: none; }
+  .banner.ok { display: block; background: rgba(61,220,151,.12); border: 1px solid rgba(61,220,151,.4); }
+  .banner.bad { display: block; background: rgba(255,107,107,.12); border: 1px solid rgba(255,107,107,.5); }
+  .banner.info { display: block; background: rgba(78,161,255,.1); border: 1px solid rgba(78,161,255,.4); }
+  .hex { word-break: break-all; }
+  .seg-nonce { color: var(--nonce); } .seg-ct { color: var(--ct); } .seg-tag { color: var(--tag); }
+  .diff { background: rgba(255,107,107,.35); color: #fff; border-radius: 2px; }
+  .bar { display: flex; height: 26px; border-radius: 5px; overflow: hidden; margin: 10px 0 6px; font-size: 11px; font-weight: 700; }
+  .bar div { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; color: #0b0e14; }
+  .bar .n { background: var(--nonce); } .bar .c { background: var(--ct); } .bar .t { background: var(--tag); }
+  .flow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0; }
+  .box { border: 1px solid var(--line); background: #0b0e14; border-radius: 6px; padding: 6px 10px; font: 12px ui-monospace, Menlo, Consolas, monospace; }
+  .arrow { color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  ul.tight { margin: 6px 0 0; padding-left: 18px; } ul.tight li { margin: 3px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>«Арк» · <code>storage</code> — encrypted local KV</h1>
+  <span class="badge">DEMO · keys travel to a local server · do not use real secrets</span>
+  <div class="state" id="state"></div>
+</header>
+
+<main>
+  <section>
+    <div class="card">
+      <h2><span>1</span>Master key → AEAD key (HKDF-SHA256)</h2>
+      <label>master key (32 bytes, hex) — demo only</label>
+      <input type="text" id="keyHex" placeholder="64 hex characters, e.g. 000102…1f" spellcheck="false" autocomplete="off">
+      <div class="row">
+        <button class="primary" id="btnOpen">Open with this key</button>
+        <button id="btnGen">Generate random demo key</button>
+        <button id="btnClose">Close session</button>
+      </div>
+      <pre id="genOut" class="hex" style="display:none"></pre>
+      <div class="row">
+        <button class="small" id="btnReveal">Reveal derived AEAD key</button>
+        <span class="muted">fingerprint <code id="fp">—</code></span>
+      </div>
+      <pre id="revealOut" class="hex" style="display:none"></pre>
+      <div class="banner" id="sessBanner"></div>
+    </div>
+
+    <div class="card">
+      <h2><span>2</span>Operations through <code>Storage</code></h2>
+      <label>LMDB key name (stored in plaintext!)</label>
+      <input type="text" id="k" value="k1" spellcheck="false">
+      <label>plaintext value (UTF-8)</label>
+      <input type="text" id="v" value="hello" spellcheck="false">
+      <div class="row">
+        <button class="primary" id="btnPut">Put</button>
+        <button id="btnGet">Get</button>
+        <button id="btnDel">Delete</button>
+      </div>
+      <div class="row">
+        <button class="small" id="btnRaw">Show raw record (no key)</button>
+        <button class="small" id="btnKeys">List key names</button>
+      </div>
+      <pre id="opOut" class="hex">—</pre>
+      <div class="banner" id="opBanner"></div>
+    </div>
+
+    <div class="card">
+      <h2><span>3</span>Integrity lab</h2>
+      <div class="row">
+        <button class="danger" id="btnTamper">Flip a byte in the stored record</button>
+        <span class="muted">byte index</span>
+        <input type="number" id="idx" value="24" min="0" style="width:90px">
+      </div>
+      <div class="row">
+        <button class="small" id="btnRestore">Restore (re-put last value)</button>
+        <button class="small" id="btnWrong">Try to read with a wrong master key</button>
+        <button class="small" id="btnScan">Scan data.mdb for the plaintext</button>
+      </div>
+      <div class="banner" id="labBanner"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h2><span>A</span>Key derivation — what HKDF produces</h2>
+      <div class="flow">
+        <div class="box">master key <span class="muted">32 B</span></div>
+        <span class="arrow">→ HKDF-SHA256(salt=<code>m1sa:storage</code>, info=<code>m1sa:storage:aead</code>) →</span>
+        <div class="box">AEAD key <span class="muted">32 B</span> <span id="fp2" class="muted"></span></div>
+        <span class="arrow">→</span>
+        <div class="box">XChaCha20-Poly1305</div>
+      </div>
+      <p class="note">The master key never touches the database. Every <code>Storage::open</code> re-derives the AEAD key; a different master key yields a completely different AEAD key (see “wrong key”).</p>
+    </div>
+
+    <div class="card">
+      <h2><span>B</span>Record layout — the only thing LMDB ever stores for a value</h2>
+      <div class="bar" id="bar"><div class="n" style="flex:24">nonce 24</div><div class="c" style="flex:40">ciphertext = plaintext length</div><div class="t" style="flex:16">tag 16</div></div>
+      <pre id="recordOut" class="hex">— put a value to see its record —</pre>
+      <p class="note" id="recordNote">Record length = plaintext length + 40 bytes (24 nonce + 16 tag). The nonce is fresh on every <code>put</code>; the tag authenticates nonce and ciphertext.</p>
+    </div>
+
+    <div class="card">
+      <h2><span>C</span>Nonce uniqueness — same plaintext, two puts</h2>
+      <pre id="nonceOut" class="hex">— put the same value twice —</pre>
+      <p class="note">Highlighted bytes differ. Reusing a nonce under the same key would be catastrophic for XChaCha20-Poly1305; the crate draws a fresh 24-byte nonce from the OS CSPRNG for every put and refuses to write if that source fails (no fallback RNG).</p>
+    </div>
+
+    <div class="card">
+      <h2><span>D</span>Key names are plaintext, values are not</h2>
+      <pre id="keysOut" class="hex">— list key names —</pre>
+      <pre id="scanOut" class="hex">— scan data.mdb —</pre>
+      <p class="note">Scanning the raw LMDB file finds the key name but never the plaintext: names are an LMDB index entry, values are opaque records. Hash sensitive key names in the layer above.</p>
+    </div>
+
+    <div class="card">
+      <h2>What to notice</h2>
+      <ul class="tight">
+        <li><b>Put</b> → record = <span class="seg-nonce">nonce</span> · <span class="seg-ct">ciphertext</span> · <span class="seg-tag">tag</span>; length = n + 40.</li>
+        <li><b>Get</b> → AEAD verifies the tag <i>before</i> returning plaintext; the result is wrapped in <code>Zeroizing</code>.</li>
+        <li><b>Flip a byte</b> anywhere (nonce, ciphertext or tag) → next <b>Get</b> fails with <code>decryption failed</code>.</li>
+        <li><b>Wrong key</b> → the same <code>decryption failed</code>: the crate cannot tell a wrong key from tampering, by design.</li>
+        <li><b>Map size</b> is a hard limit (default 100 MiB); writes beyond it fail with an LMDB error and change nothing.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const lastPlaintextHex = {};   // key -> last plaintext hex (for "restore")
+  const lastRecordHex = {};      // key -> previous record hex (nonce comparison)
+
+  function toHex(bytes) {
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  function utf8Hex(s) { return toHex(new TextEncoder().encode(s)); }
+  function hexToUtf8(hex) {
+    const bytes = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.substr(i * 2, 2), 16);
+    return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+  }
+  function banner(el, kind, html) {
+    el.className = 'banner ' + kind;
+    el.innerHTML = html;
+  }
+  // Escape user-typed text before it goes anywhere near innerHTML.
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  const q = (s) => esc(JSON.stringify(s));
+
+  async function api(path, params = {}, method = 'POST') {
+    const init = { method, headers: { 'X-Requested-With': 'ark-storage-demo' } };
+    if (method === 'POST') {
+      init.headers['Content-Type'] = 'application/x-www-form-urlencoded';
+      init.body = new URLSearchParams(params);
+    }
+    const res = await fetch(path, init);
+    let data;
+    try { data = await res.json(); } catch { throw { error: 'HTTP ' + res.status + ' (non-JSON response)' }; }
+    if (!res.ok || data.error) throw data;
+    return data;
+  }
+
+  function renderState(s) {
+    $('state').innerHTML =
+      `<span><span class="dot ${s.open ? 'on' : ''}"></span>session <b>${s.open ? 'open' : 'closed'}</b></span>` +
+      `<span>AEAD key fingerprint <b>${s.open ? s.fingerprint : '—'}</b></span>` +
+      `<span>keys <b>${s.keys}</b></span>` +
+      `<span>data.mdb <b>${s.data_file_bytes} B</b></span>` +
+      `<span>map <b>${s.map_size / 1048576} MiB</b></span>`;
+    $('fp').textContent = s.open ? s.fingerprint : '—';
+    $('fp2').textContent = s.open ? 'fp ' + s.fingerprint : '';
+  }
+  async function refreshState() {
+    try { renderState(await api('/api/state', {}, 'GET')); } catch (e) { $('state').textContent = e.error; }
+  }
+
+  // ---- 1. session -------------------------------------------------------
+  async function openKey(hex) {
+    try {
+      const s = await api('/api/session/open', { key_hex: hex });
+      banner($('sessBanner'), 'ok', 'Session opened. Derived AEAD key fingerprint: <b>' + s.fingerprint + '</b>');
+      $('genOut').style.display = 'none';
+      renderState(s);
+    } catch (e) { banner($('sessBanner'), 'bad', esc(e.error)); }
+  }
+  $('btnOpen').onclick = () => openKey($('keyHex').value.trim());
+  $('btnGen').onclick = async () => {
+    try {
+      const s = await api('/api/session/generate', {});
+      $('keyHex').value = s.master_hex;
+      $('genOut').style.display = 'block';
+      $('genOut').textContent = 'generated demo master key (shown once):\n' + s.master_hex;
+      banner($('sessBanner'), 'ok', 'Random 32-byte key generated by the OS CSPRNG and used for this session. Fingerprint: <b>' + s.fingerprint + '</b>');
+      renderState(s);
+    } catch (e) { banner($('sessBanner'), 'bad', esc(e.error)); }
+  };
+  $('btnClose').onclick = async () => {
+    try { renderState(await api('/api/session/close', {})); banner($('sessBanner'), 'info', 'Session closed — the server dropped the master key.'); }
+    catch (e) { banner($('sessBanner'), 'bad', esc(e.error)); }
+  };
+  $('btnReveal').onclick = async () => {
+    const out = $('revealOut');
+    if (out.style.display === 'block') { out.style.display = 'none'; return; }
+    try {
+      const r = await api('/api/session/reveal', {});
+      out.style.display = 'block';
+      out.textContent = 'derived AEAD key (demo — never shown for real keys):\n' + r.derived_hex;
+    } catch (e) { banner($('sessBanner'), 'bad', esc(e.error)); }
+  };
+
+  // ---- 2. operations ----------------------------------------------------
+  function segments(rec) {
+    const n = rec.nonce_hex, c = rec.ciphertext_hex, t = rec.tag_hex;
+    return `<span class="seg-nonce">${n}</span> <span class="seg-ct">${c}</span> <span class="seg-tag">${t}</span>`;
+  }
+  function showRecord(rec) {
+    const total = rec.record_len, n = 24, c = total - 40, t = 16;
+    $('bar').innerHTML = `<div class="n" style="flex:${n}">nonce ${n}</div><div class="c" style="flex:${Math.max(c, 6)}">ciphertext ${c}</div><div class="t" style="flex:${t}">tag ${t}</div>`;
+    $('recordOut').innerHTML = segments(rec);
+    $('recordNote').innerHTML = `Record length ${total} = plaintext ${c} + 40 bytes (24 nonce + 16 tag). Nonce is fresh per <code>put</code>; the tag authenticates nonce and ciphertext.`;
+  }
+  function diffHex(a, b) {
+    // Render `a`, marking positions where a and b differ (same length expected).
+    let out = '';
+    for (let i = 0; i < a.length; i++) out += (a[i] !== b[i]) ? `<span class="diff">${a[i]}</span>` : a[i];
+    return out;
+  }
+
+  $('btnPut').onclick = async () => {
+    const k = $('k').value, v = $('v').value, vhex = utf8Hex(v);
+    try {
+      const r = await api('/api/put', { key: k, value_hex: vhex });
+      lastPlaintextHex[k] = vhex;
+      showRecord(r);
+      $('opOut').innerHTML = `put ${q(k)} <- ${v.length} plaintext bytes\n${r.replaced ? '(replaced the previous record)' : '(new key)'}\nrecord ${r.record_len} bytes:\n${segments(r)}`;
+      banner($('opBanner'), 'ok', `Stored. LMDB now holds <b>${r.record_len} bytes</b> of ciphertext — not the plaintext.`);
+      if (lastRecordHex[k]) {
+        const prev = lastRecordHex[k];
+        $('nonceOut').innerHTML =
+          `put #1 nonce: <span class="seg-nonce">${diffHex(prev.slice(0, 48), r.nonce_hex)}</span>\n` +
+          `put #2 nonce: <span class="seg-nonce">${diffHex(r.nonce_hex, prev.slice(0, 48))}</span>\n` +
+          `ciphertexts differ: ${prev.slice(48) !== (r.ciphertext_hex + r.tag_hex)} (same plaintext "${esc(hexToUtf8(vhex))}")`;
+      }
+      lastRecordHex[k] = r.record_hex;
+      refreshState();
+    } catch (e) { banner($('opBanner'), 'bad', esc(e.error)); $('opOut').textContent = 'error: ' + e.error; }
+  };
+  $('btnGet').onclick = async () => {
+    const k = $('k').value;
+    try {
+      const r = await api('/api/get', { key: k });
+      if (!r.found) { $('opOut').textContent = 'get ' + JSON.stringify(k) + ' -> not found'; banner($('opBanner'), 'info', 'Key does not exist (Ok(None)).'); return; }
+      $('opOut').textContent = `get ${JSON.stringify(k)}\nplaintext hex: ${r.plaintext_hex}\nplaintext utf8: ${JSON.stringify(r.plaintext_utf8)}`;
+      banner($('opBanner'), 'ok', `Decrypted after tag verification; plaintext length ${r.plaintext_hex.length / 2} bytes.`);
+      if (lastPlaintextHex[k] !== undefined) {
+        const raw = await api('/api/raw', { key: k });
+        if (raw.found) showRecord(raw);
+      }
+    } catch (e) { banner($('opBanner'), 'bad', '<b>' + esc(e.error) + '</b> — the AEAD tag did not verify (wrong key or modified record). No plaintext was returned.'); $('opOut').textContent = 'get ' + JSON.stringify(k) + ' -> error: ' + e.error; }
+  };
+  $('btnDel').onclick = async () => {
+    const k = $('k').value;
+    try {
+      const r = await api('/api/delete', { key: k });
+      $('opOut').textContent = `delete ${JSON.stringify(k)} -> ${r.deleted}`;
+      banner($('opBanner'), r.deleted ? 'ok' : 'info', r.deleted ? 'Record removed.' : 'Key did not exist (Ok(false)).');
+      refreshState();
+    } catch (e) { banner($('opBanner'), 'bad', esc(e.error)); }
+  };
+  $('btnRaw').onclick = async () => {
+    const k = $('k').value;
+    try {
+      const r = await api('/api/raw', { key: k });
+      if (!r.found) { $('opOut').textContent = 'raw ' + JSON.stringify(k) + ' -> not found'; return; }
+      showRecord(r);
+      $('opOut').textContent = `raw record for ${JSON.stringify(k)} (no key used):\n${segments(r)}`;
+      banner($('opBanner'), 'info', 'This is exactly what sits in <code>data.mdb</code>: key name in plaintext, value as an opaque record.');
+    } catch (e) { banner($('opBanner'), 'bad', esc(e.error)); }
+  };
+  $('btnKeys').onclick = async () => {
+    try {
+      const list = await api('/api/keys', {}, 'GET');
+      $('keysOut').textContent = list.length ? list.map((x, i) => `${String(i + 1).padStart(3)}. name=${JSON.stringify(x.name_utf8)}  hex=${x.name_hex}  record=${x.record_len} B`).join('\n') : '(no keys)';
+      $('opOut').textContent = `${list.length} key name(s) — see panel D on the right.`;
+    } catch (e) { banner($('opBanner'), 'bad', esc(e.error)); }
+  };
+
+  // ---- 3. integrity lab -------------------------------------------------
+  $('btnTamper').onclick = async () => {
+    const k = $('k').value;
+    try {
+      const r = await api('/api/tamper', { key: k, index: $('idx').value });
+      if (!r.found) { banner($('labBanner'), 'info', 'Key does not exist.'); return; }
+      showRecord({ record_len: r.record_hex.length / 2, nonce_hex: r.record_hex.slice(0, 48), ciphertext_hex: r.record_hex.slice(48, -32), tag_hex: r.record_hex.slice(-32) });
+      banner($('labBanner'), 'info', `Flipped byte <b>${r.index}</b> (${esc(r.region)}) ${r.old} → ${r.new} directly in LMDB. Now press <b>Get</b>.`);
+    } catch (e) { banner($('labBanner'), 'bad', esc(e.error)); }
+  };
+  $('btnRestore').onclick = async () => {
+    const k = $('k').value;
+    const vhex = lastPlaintextHex[k];
+    if (vhex === undefined) { banner($('labBanner'), 'info', 'Nothing to restore — put a value first.'); return; }
+    try {
+      const r = await api('/api/put', { key: k, value_hex: vhex });
+      showRecord(r);
+      banner($('labBanner'), 'ok', 'Re-encrypted and stored with a fresh nonce. Get works again.');
+    } catch (e) { banner($('labBanner'), 'bad', esc(e.error)); }
+  };
+  $('btnWrong').onclick = async () => {
+    const k = $('k').value;
+    try {
+      const r = await api('/api/get-wrong-key', { key: k });
+      banner($('labBanner'), r.found ? 'ok' : 'info', 'Unexpectedly decrypted with the wrong key — this would be a bug.');
+    } catch (e) { banner($('labBanner'), 'bad', `Wrong master key → <b>${esc(e.error)}</b>. Same error as tampering; the layer cannot distinguish the two.`); }
+  };
+  $('btnScan').onclick = async () => {
+    const k = $('k').value, vhex = utf8Hex($('v').value);
+    try {
+      const r = await api('/api/scan', { key: k, value_hex: vhex });
+      $('scanOut').textContent =
+        `searched data.mdb (${r.file_bytes} bytes)\n` +
+        `plaintext ${q($('v').value)}: ${r.plaintext_hits} occurrence(s)\n` +
+        `key name ${q(k)}: ${r.key_name_hits} occurrence(s)`;
+      banner($('labBanner'), r.plaintext_hits === 0 ? 'ok' : 'bad', r.plaintext_hits === 0
+        ? 'The plaintext never appears in the database file; the key name does (it is the LMDB index key).'
+        : 'Plaintext found in the file — this would be a bug.');
+    } catch (e) { banner($('labBanner'), 'bad', esc(e.error)); }
+  };
+
+  refreshState();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+[package]
+name = "storage"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Encrypted local key-value layer for «Арк»: LMDB (heed) + XChaCha20-Poly1305"
+license = "UNLICENSED"
+publish = false
+
+[lib]
+name = "storage"
+path = "src/lib.rs"
+
+[dependencies]
+# heed 0.23.1 — current stable, tracks the standard LMDB `mdb.master` branch.
+# NOT `heed3` (mdb.master3). No 3.x release of `heed` exists on crates.io.
+# `default-features = false` drops the serde codecs; only raw `Bytes` are used.
+heed = { version = "0.23.1", default-features = false }
+
+# AEAD: XChaCha20-Poly1305 (24-byte nonce, 16-byte tag). Pulls `aead 0.6`, which no
+# longer depends on `rand_core`, so nonce bytes are generated here via `rand_core`.
+chacha20poly1305 = "0.11.0"
+
+# HKDF-SHA256 for deriving the AEAD key from the caller-supplied master key.
+hkdf = "0.13.0"
+sha2 = "0.11.3"
+
+# Zeroization of key material and plaintext buffers.
+zeroize = "1.9.2"
+
+# Error type.
+thiserror = "2.0.21"
+
+# OS CSPRNG for per-value nonces. `rand_core` 0.10 is a traits-only crate (the old
+# `rand_core::OsRng` moved to `getrandom::SysRng`, behind the `sys_rng` adapter feature).
+# No fallback RNG: a failure from the OS source is reported as an error.
+rand_core = "0.10.1"
+getrandom = { version = "0.4.4", features = ["sys_rng"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[[example]]
+name = "cli"
+path = "examples/cli.rs"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

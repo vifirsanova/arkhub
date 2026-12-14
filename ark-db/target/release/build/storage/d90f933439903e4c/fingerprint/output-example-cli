@@ -1,0 +1,1 @@
+{"$message_type":"unused_extern","lint_level":"force-warn","unused_extern_names":["chacha20poly1305","getrandom","hkdf","rand_core","sha2","tempfile","thiserror","zeroize"]}

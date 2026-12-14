@@ -1,0 +1,11 @@
+/home/vector/arkhub/ark-db/target/release/build/doxygen-rs/d085a2d3f8d3404a/out/doxygen_rs-d085a2d3f8d3404a.d: /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/lib.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/emojis.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/generator.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/lexer.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/parser.rs
+
+/home/vector/arkhub/ark-db/target/release/build/doxygen-rs/d085a2d3f8d3404a/out/libdoxygen_rs-d085a2d3f8d3404a.rlib: /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/lib.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/emojis.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/generator.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/lexer.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/parser.rs
+
+/home/vector/arkhub/ark-db/target/release/build/doxygen-rs/d085a2d3f8d3404a/out/libdoxygen_rs-d085a2d3f8d3404a.rmeta: /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/lib.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/emojis.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/generator.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/lexer.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/parser.rs
+
+/home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/lib.rs:
+/home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/emojis.rs:
+/home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/generator.rs:
+/home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/lexer.rs:
+/home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/doxygen-rs-0.4.2/src/parser.rs:
