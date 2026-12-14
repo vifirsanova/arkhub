@@ -1,0 +1,22 @@
+{
+  "rules": [
+    {
+      "match": { "tags_any": ["NDA", "confidential"] },
+      "channel": "Telegram",
+      "action": "block",
+      "reason": "confidential via external channel"
+    },
+    {
+      "match": { "tags_any": ["NDA"] },
+      "channel": "Internal",
+      "action": "ttl_link",
+      "ttl_seconds": 86400
+    },
+    {
+      "match": { "mime_type_prefix": "text/" },
+      "channel": "Max",
+      "action": "allow"
+    }
+  ],
+  "default": "block"
+}

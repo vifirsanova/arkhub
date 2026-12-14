@@ -1,0 +1,11 @@
+/home/vector/arkhub/ark-sss/sss/target/debug/build/shamir_share/c93bffa8bf488538/out/shamir_share-c93bffa8bf488538.d: /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/lib.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/config.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/error.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/finite_field.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/shamir.rs
+
+/home/vector/arkhub/ark-sss/sss/target/debug/build/shamir_share/c93bffa8bf488538/out/libshamir_share-c93bffa8bf488538.rlib: /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/lib.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/config.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/error.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/finite_field.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/shamir.rs
+
+/home/vector/arkhub/ark-sss/sss/target/debug/build/shamir_share/c93bffa8bf488538/out/libshamir_share-c93bffa8bf488538.rmeta: /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/lib.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/config.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/error.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/finite_field.rs /home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/shamir.rs
+
+/home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/lib.rs:
+/home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/config.rs:
+/home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/error.rs:
+/home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/finite_field.rs:
+/home/vector/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shamir_share-0.3.0/src/shamir.rs:

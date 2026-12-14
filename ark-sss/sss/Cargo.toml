@@ -1,0 +1,17 @@
+[package]
+name = "sss"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+
+# Stable versions checked against crates.io and docs.rs on 2026-12-14.
+# rand_core 0.10 matches shamir_share's RNG trait, not the older 0.9 trait.
+[dependencies]
+shamir_share = { version = "=0.3.0", default-features = false, features = ["zeroize"] }
+rand_core = "=0.10.1"
+zeroize = "=1.9.2"
+thiserror = "=2.0.21"
+
+[dev-dependencies]
+rand = "=0.10.5"

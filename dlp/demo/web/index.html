@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Арк · DLP mechanism lab</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Арк · office contour</p>
+      <h1>DLP mechanism lab</h1>
+      <p class="subtitle">See how metadata becomes a policy decision, a bounded capability, and verifiable audit evidence.</p>
+    </div>
+    <div class="demo-badge"><span class="pulse"></span> Local demo · no file upload</div>
+  </header>
+
+  <nav class="tabs" aria-label="Demo sections">
+    <button class="tab active" data-tab="overview" type="button">Overview</button>
+    <button class="tab" data-tab="policy" type="button">1 · Policy</button>
+    <button class="tab" data-tab="token" type="button">2 · TTL token</button>
+    <button class="tab" data-tab="audit" type="button">3 · Audit chain</button>
+    <button class="tab" data-tab="internals" type="button">Internals & limits</button>
+  </nav>
+
+  <div id="global-status" class="status info" role="status">Loading the local demo…</div>
+
+  <main>
+    <section id="tab-overview" class="tab-panel active">
+      <div class="overview-grid">
+        <article class="card intro-card">
+          <p class="eyebrow">One synchronous core</p>
+          <h2>The browser is only a lens.</h2>
+          <p>Every decision, token, and chain verification below is performed by the Rust <code>dlp</code> example CLI. Python serves this page and passes metadata to that CLI; JavaScript does not reimplement the mechanism.</p>
+          <div class="flow" aria-label="Component flow">
+            <span>Metadata</span><b>→</b><span>Rust CLI</span><b>→</b><span>Decision / token / audit</span>
+          </div>
+        </article>
+        <article class="card boundary-card">
+          <h3>Demonstration boundary</h3>
+          <ul class="check-list">
+            <li>No file contents are read or uploaded.</li>
+            <li>No Telegram, Max, or email sending occurs.</li>
+            <li>The server listens on localhost only.</li>
+            <li>A known test secret is used; never use it in production.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="steps">
+        <button class="step-card" data-go="policy" type="button"><span>01</span><h3>Evaluate intent</h3><p>Try NDA over Telegram, Internal, Max text, and the default-block path.</p></button>
+        <button class="step-card" data-go="token" type="button"><span>02</span><h3>Issue a TTL capability</h3><p>Inspect timestamps and file binding, then validate correct, wrong, and expired cases.</p></button>
+        <button class="step-card" data-go="audit" type="button"><span>03</span><h3>Build and attack a chain</h3><p>Append records, verify linkage, alter a hash, and observe the exact failing line.</p></button>
+      </div>
+    </section>
+
+    <section id="tab-policy" class="tab-panel">
+      <div class="section-heading"><div><p class="eyebrow">Interceptor::check</p><h2>Policy decision</h2></div><p>Rules are evaluated in order. The first matching rule wins; otherwise the default applies.</p></div>
+      <div class="two-column">
+        <form id="intent-form" class="card form-card">
+          <div class="card-heading"><h3>Intent metadata</h3><span class="tag">caller supplied</span></div>
+          <label>File name<input id="intent-file-name" required></label>
+          <label>SHA-256 file hash (64 hex)<input id="intent-hash" class="mono" minlength="64" maxlength="64" required></label>
+          <div class="field-row">
+            <label>MIME type<input id="intent-mime" required></label>
+            <label>Size bytes<input id="intent-size" type="number" min="0" required></label>
+          </div>
+          <div class="field-row">
+            <label>Tags (comma separated)<input id="intent-tags"></label>
+            <label>Channel<select id="intent-channel"><option>Telegram</option><option>Max</option><option>Email</option><option>Internal</option></select></label>
+          </div>
+          <div class="scenario-row" aria-label="Load a test scenario">
+            <span>Load:</span>
+            <button type="button" data-scenario="nda-telegram">NDA + Telegram</button>
+            <button type="button" data-scenario="nda-internal">NDA + Internal</button>
+            <button type="button" data-scenario="text-max">text + Max</button>
+            <button type="button" data-scenario="unknown">Unknown</button>
+          </div>
+        </form>
+        <div class="card form-card">
+          <div class="card-heading"><h3>Policy JSON</h3><span class="tag">editable</span></div>
+          <label class="grow">Rules and default<textarea id="policy-json" class="mono code-editor" spellcheck="false"></textarea></label>
+        </div>
+      </div>
+      <div class="action-bar"><button id="check-policy" class="primary" type="button">Evaluate with Rust</button><span>No file content leaves this form.</span></div>
+      <div id="policy-result" class="result neutral" role="status">Choose a scenario or edit the metadata, then evaluate.</div>
+    </section>
+
+    <section id="tab-token" class="tab-panel">
+      <div class="section-heading"><div><p class="eyebrow">TtlToken::issue / validate</p><h2>File-bound TTL token</h2></div><p>The token authenticates metadata. It is not encryption, a download URL, or replay protection.</p></div>
+      <div class="token-layout">
+        <div class="card form-card">
+          <div class="card-heading"><h3>Issue</h3><span class="tag">HMAC-SHA256</span></div>
+          <label>File hash<input id="token-hash" class="mono" minlength="64" maxlength="64" required></label>
+          <label>TTL seconds<input id="token-ttl" type="number" min="0" value="3600" required></label>
+          <div class="button-row"><button id="issue-token" class="primary" type="button">Issue token</button><button id="use-intent-hash" type="button">Use intent hash</button></div>
+          <p class="hint">Use TTL <code>0</code> to demonstrate immediate expiration.</p>
+          <label>Encoded token<textarea id="token-text" class="mono token-text" spellcheck="false" placeholder="Issue a token or paste one here"></textarea></label>
+          <div class="token-parts" aria-label="Token binary layout"><span>version<br><b>1 B</b></span><span>issued_at<br><b>8 B</b></span><span>expires_at<br><b>8 B</b></span><span>file_hash<br><b>32 B</b></span><span>MAC<br><b>32 B</b></span></div>
+        </div>
+        <div class="card">
+          <div class="card-heading"><h3>Decoded metadata</h3><span class="tag">81 bytes</span></div>
+          <dl id="token-meta" class="metadata"><dt>Status</dt><dd>No token decoded yet.</dd></dl>
+          <div class="button-row vertical-mobile"><button id="validate-token" class="primary" type="button">Validate with shown hash</button><button id="validate-wrong-hash" type="button">Validate with wrong hash</button></div>
+          <div id="token-result" class="result neutral" role="status">Validation checks version, strict expiration, file hash, then MAC.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-audit" class="tab-panel">
+      <div class="section-heading"><div><p class="eyebrow">AuditLog::append / verify_chain</p><h2>Append-only hash chain</h2></div><p>Each record commits to its canonical contents and the previous record hash.</p></div>
+      <div class="audit-grid">
+        <form id="audit-form" class="card form-card">
+          <div class="card-heading"><h3>New audit event</h3><span class="tag">JSON line + fsync</span></div>
+          <label>Intent hash<input id="audit-hash" class="mono" minlength="64" maxlength="64" required></label>
+          <div class="field-row">
+            <label>Decision<select id="audit-decision"><option value="allow">allow</option><option value="block" selected>block</option><option value="ttl_link">ttl_link</option></select></label>
+            <label>Channel<select id="audit-channel"><option>Telegram</option><option>Max</option><option>Email</option><option>Internal</option></select></label>
+          </div>
+          <label>Reason (optional)<input id="audit-reason" value="demo policy decision"></label>
+          <label>Unix timestamp (blank = now)<input id="audit-timestamp" type="number" min="0"></label>
+          <button id="append-audit" class="primary" type="submit">Append event</button>
+        </form>
+        <div class="card audit-controls">
+          <div class="card-heading"><h3>Chain operations</h3><span class="tag">demo/audit.log</span></div>
+          <p>Append two events, verify, then tamper with the first record’s <code>record_hash</code>. Verification should identify line 1.</p>
+          <div class="button-row vertical-mobile"><button id="verify-audit" class="primary" type="button">Verify chain</button><button id="refresh-audit" type="button">Refresh records</button></div>
+          <div class="danger-zone"><h4>Destructive demonstrations</h4><p>These actions affect only the fixed demo audit file.</p><div class="button-row vertical-mobile"><button id="tamper-audit" class="warning" type="button">Tamper first record</button><button id="reset-audit" class="danger" type="button">Reset demo audit</button></div></div>
+          <div id="audit-result" class="result neutral" role="status">No verification run yet.</div>
+        </div>
+      </div>
+      <div class="card table-card">
+        <div class="card-heading"><h3>Records</h3><span id="audit-count" class="tag">0 records</span></div>
+        <div class="table-scroll"><table><thead><tr><th>Line</th><th>Timestamp</th><th>Decision</th><th>Channel</th><th>Reason</th><th>Previous hash</th><th>Record hash</th></tr></thead><tbody id="audit-rows"><tr><td colspan="7">No records loaded.</td></tr></tbody></table></div>
+        <details><summary>Raw JSON records</summary><pre id="audit-raw">[]</pre></details>
+      </div>
+    </section>
+
+    <section id="tab-internals" class="tab-panel">
+      <div class="section-heading"><div><p class="eyebrow">Trust boundaries</p><h2>What the component does—and does not do</h2></div></div>
+      <div class="internals-grid">
+        <article class="card"><h3>Policy</h3><pre>Intent + Policy
+  → first matching rule
+  → Allow | Block | AllowWithTtlLink</pre><p>Tags, exact/prefix MIME, inclusive size bounds, and channel are metadata matchers. There is no content inspection or ML classification.</p></article>
+        <article class="card"><h3>Token</h3><pre>key = HKDF-SHA256(secret,
+             info = "m1sa:dlp:token")
+mac = HMAC-SHA256(key, payload)</pre><p>The caller supplies time and a 32-byte secret. Validation requires <code>now &lt; expires_at</code>. A valid token can be replayed unless the application tracks use.</p></article>
+        <article class="card"><h3>Audit</h3><pre>record_hash = SHA-256(
+  prev_hash || canonical_json_without_record_hash
+)</pre><p>Ordinary edits are detected. Deletion, truncation, and a wholesale rewrite with recomputed unkeyed hashes require external anchoring or signing.</p></article>
+        <article class="card"><h3>Demo-only transport</h3><pre>Browser ⇄ localhost Python ⇄ Rust CLI
+Core dlp library: no HTTP, no UI</pre><p>The Python process is not a production service. It uses a known test secret, CLI arguments, and a fixed demo directory. Do not expose it to a LAN or the public internet.</p></article>
+      </div>
+      <div class="card caveat-card"><h3>Production responsibilities</h3><p>Protect high-entropy secrets, avoid command-line secret exposure, supply a trusted clock, enforce token replay policy, restrict audit-file permissions, and externally anchor the final audit hash when rollback detection matters.</p></div>
+    </section>
+  </main>
+
+  <footer>Local educational interface for the <code>dlp</code> crate · no external assets or analytics</footer>
+</body>
+</html>

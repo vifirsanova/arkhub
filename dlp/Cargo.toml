@@ -1,0 +1,25 @@
+[package]
+name = "dlp"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Synchronous DLP policy, TTL-token, and hash-chained audit primitives for Арк"
+license = "MIT OR Apache-2.0"
+publish = false
+
+# Versions checked against crates.io on 2026-12-14; see DEPENDENCIES.md.
+# Exact pins are intentional. Rust 1.100.1 was the current stable toolchain.
+[dependencies]
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+sha2 = "=0.11.3"
+thiserror = "=2.0.21"
+zeroize = "=1.9.2"
+base64 = "=0.23.1"
+hmac = "=0.13.0"
+hkdf = "=0.13.0"
+fs2 = "=0.4.3"
+
+[[example]]
+name = "dlp"
+path = "examples/cli.rs"

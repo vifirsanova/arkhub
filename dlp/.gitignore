@@ -1,0 +1,5 @@
+/target/
+/demo/work/
+/demo/__pycache__/
+*.pyc
+rustup-init.sh
