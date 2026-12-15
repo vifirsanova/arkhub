@@ -1,0 +1,60 @@
+# Dependency version check: 2026-12-14.
+# Current stable Rust: 1.100.1 (channel-rust-stable.toml, 2026-11-27).
+# This crate targets Edition 2024 and keeps rust-version = 1.88.0, the MSRV
+# declared by libp2p 0.57.1 / libp2p-quic 0.14.0.
+#
+# TLS constraint: libp2p 0.57.1 feature "quic" pulls libp2p-quic 0.14.0,
+# which uses quinn 0.11 with "rustls-aws-lc-rs" and libp2p-tls 0.7.0 on
+# rustls 0.23. tokio-tungstenite 0.30.0 uses rustls ^0.23 and
+# tokio-rustls ^0.26. Therefore this crate pins rustls 0.23.49 and
+# tokio-rustls 0.26.6; rustls 0.24.0-dev.* is intentionally not used.
+#
+# No libp2p "noise", "kad", "gossipsub", "mdns", "relay" or discovery feature
+# is enabled. No frost-ed25519, curve25519-dalek, or shamir_share dependency
+# is present. The local libp2p patch removes unused optional discovery /
+# transport dependencies and weak tokio references; the libp2p-core patch
+# removes that crate's unconditional request for libp2p-identity/ed25519; the
+# libp2p-identity patch supplies an ECDSA-backed compatibility shim for
+# libp2p's SwarmBuilder helper. As a result ed25519-dalek and
+# curve25519-dalek are not resolved. This crate uses ECDSA identities only.
+
+[package]
+name = "net"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88.0"
+publish = false
+license = "MIT"
+description = "Transport abstraction, failover, and minimal VPN-interface awareness for Ark"
+
+[dependencies]
+async-trait = "=0.1.92"
+bytes = "=1.12.2"
+futures-util = { version = "=0.3.34", default-features = false, features = ["std", "sink", "io"] }
+libp2p = { version = "=0.57.1", default-features = false, features = ["quic", "tokio", "ecdsa"] }
+libp2p-identity = { version = "=0.3.0", default-features = false, features = ["ecdsa", "rand", "peerid"] }
+libp2p-tls = "=0.7.0"
+libc = "=0.2.191"
+quinn = { version = "=0.11.12", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs", "futures-io", "log"] }
+rustls = { version = "=0.23.49", default-features = false, features = ["aws_lc_rs", "logging", "std", "tls12"] }
+tokio-rustls = { version = "=0.26.6", default-features = false, features = ["logging", "tls12", "aws_lc_rs"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+thiserror = "=2.0.21"
+tokio = { version = "=1.54.2", default-features = false, features = ["rt-multi-thread", "net", "time", "sync", "macros", "io-util"] }
+tokio-tungstenite = { version = "=0.30.0", default-features = false, features = ["connect", "handshake", "rustls-tls-webpki-roots"] }
+url = "=2.5.9"
+
+[patch.crates-io]
+# Minimal feature-only patch: libp2p-core 0.44.0 normally enables
+# libp2p-identity/ed25519 for its own test helpers, which would pull in
+# ed25519-dalek -> curve25519-dalek. No source/API changes are needed.
+libp2p-core = { path = "vendor/libp2p-core" }
+# libp2p 0.57.1's SwarmBuilder helper calls generate_ed25519(). The patched
+# identity crate maps that helper to generate_ecdsa() when the ed25519 feature
+# is absent; no Ed25519 code or curve25519-dalek is linked.
+libp2p-identity = { path = "vendor/libp2p-identity" }
+# libp2p 0.57.1's `tokio` feature has weak references that still put unused
+# optional DNS/mDNS/TCP/TLS/UPnP crates into Cargo.lock. This feature-only
+# patch keeps `quic` + `tokio` and removes those unneeded dependency entries.
+libp2p = { path = "vendor/libp2p" }

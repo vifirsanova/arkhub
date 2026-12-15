@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>net transport mechanism demo</title>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>«Арк» <code>net</code> transport demo</h1>
+      <p>Ordered failover, hysteresis, cooldown recovery, signed-config fields, and VPN-interface preflight.</p>
+    </div>
+    <span class="badge">DEMO ONLY</span>
+  </header>
+
+  <section class="warning">
+    <strong>Scope:</strong> separate optional visualizer outside the <code>net/</code> crate. The core crate
+    still has no UI, no storage, no Noise, no DHT/discovery, and no real network. This page uses in-memory mock
+    transports and a <strong>dummy config verifier that accepts all signatures</strong>.
+  </section>
+
+  <section class="controls">
+    <button id="step-btn">Step Connect</button>
+    <button id="advance-btn">Advance Cooldown +2.1s</button>
+    <button id="reset-btn">Reset Demo</button>
+    <button id="refresh-btn">Refresh State</button>
+    <div class="inline-control">
+      <label for="vpn-name">VPN interface</label>
+      <input id="vpn-name" value="lo" size="12" />
+      <button id="vpn-btn">Check Interface</button>
+    </div>
+    <button id="config-btn">Signed Config Check</button>
+  </section>
+
+  <section class="grid">
+    <article class="card">
+      <h2>Current decision</h2>
+      <dl>
+        <dt>Priority</dt><dd id="priority">—</dd>
+        <dt>Selected transport</dt><dd id="selected">—</dd>
+        <dt>Fake clock</dt><dd id="clock">—</dd>
+        <dt>Primary attempts</dt><dd id="primary">—</dd>
+        <dt>Fallback attempts</dt><dd id="secondary">—</dd>
+      </dl>
+    </article>
+
+    <article class="card">
+      <h2>Health and cooldown</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Transport</th>
+            <th>Manager</th>
+            <th>Backend</th>
+            <th>Cooldown left</th>
+            <th>Failures</th>
+            <th>High RTT</th>
+          </tr>
+        </thead>
+        <tbody id="health-body"></tbody>
+      </table>
+    </article>
+
+    <article class="card wide">
+      <h2>Manager event log</h2>
+      <pre id="events">Waiting for state…</pre>
+    </article>
+
+    <article class="card">
+      <h2>VPN interface check</h2>
+      <pre id="vpn-output">Not checked yet.</pre>
+    </article>
+
+    <article class="card">
+      <h2>Signed config check</h2>
+      <pre id="config-output">Not checked yet.</pre>
+    </article>
+
+    <article class="card wide">
+      <h2>What to click</h2>
+      <ol>
+        <li><strong>Step Connect</strong> twice: primary QUIC fails 1/3 and 2/3; no fallback yet.</li>
+        <li>Third <strong>Step Connect</strong>: primary is marked down, cooldown starts, WebTunnel is selected.</li>
+        <li>Fourth <strong>Step Connect</strong>: primary is skipped while cooldown is active.</li>
+        <li><strong>Advance Cooldown</strong>, then <strong>Step Connect</strong>: cooldown expires and primary becomes selectable again.</li>
+      </ol>
+    </article>
+  </section>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
