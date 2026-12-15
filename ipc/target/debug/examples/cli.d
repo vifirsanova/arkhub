@@ -1,0 +1,1 @@
+/home/vector/arkhub/ipc/target/debug/examples/cli: /home/vector/arkhub/ipc/ipc/examples/cli.rs /home/vector/arkhub/ipc/ipc/src/audit.rs /home/vector/arkhub/ipc/ipc/src/auth.rs /home/vector/arkhub/ipc/ipc/src/lib.rs /home/vector/arkhub/ipc/ipc/src/rpc.rs /home/vector/arkhub/ipc/ipc/src/server.rs

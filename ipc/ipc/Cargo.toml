@@ -1,0 +1,48 @@
+# ipc — local trusted channel between the «Арк» UI and the agent.
+#
+# All versions below are exact pins. They were checked against the crates.io API
+# on 2026-12-14; see VERSIONS.md for the version report and rationale.
+#
+# No frost-ed25519 / curve25519-dalek / shamir_share / heed / libp2p here:
+# this crate is a trust boundary, not business logic. No TLS features are enabled.
+
+[package]
+name = "ipc"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88.0"
+description = "Loopback/Unix-socket WebSocket trust boundary for the «Арк» UI <-> agent channel"
+license = "MIT OR Apache-2.0"
+publish = false
+readme = "README.md"
+
+[dependencies]
+# tokio 1.54.2 is current stable (2026-12-11). Only the listed features are used.
+tokio = { version = "=1.54.2", default-features = false, features = ["rt-multi-thread", "net", "sync", "time", "io-util", "macros"] }
+# 0.30.0 is current stable (2026-07-11); no TLS feature flags are enabled.
+tokio-tungstenite = { version = "=0.30.0", default-features = false, features = ["connect", "handshake"] }
+# 0.3.34 is current stable; only Stream/Sink helpers are needed.
+futures-util = { version = "=0.3.34", default-features = false, features = ["std", "sink"] }
+# serde 1.0.230 / serde_json 1.0.157 are current stable (2026-12-08 / 2026-12-07).
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+# thiserror 2.0.21, zeroize 1.9.2, tracing 0.1.44 are current stable.
+thiserror = "=2.0.21"
+zeroize = "=1.9.2"
+tracing = { version = "=0.1.44", default-features = false, features = ["std"] }
+# 0.9.5 is the newest rand_core that still exports `rand_core::OsRng`.
+# rand_core 0.10 removed OsRng in favour of getrandom::SysRng, so 0.10.x is
+# intentionally NOT used here. Feature `os_rng` enables OsRng + getrandom.
+rand_core = { version = "=0.9.5", features = ["os_rng"] }
+
+[target.'cfg(unix)'.dependencies]
+# libc 0.2.191 is current stable; used for O_NOFOLLOW + fchmod(0600) on the token file.
+libc = "=0.2.191"
+
+[dev-dependencies]
+# Extra features for integration tests and examples only (macros + Ctrl-C handling).
+tokio = { version = "=1.54.2", default-features = false, features = ["rt-multi-thread", "macros", "net", "sync", "time", "io-util", "signal"] }
+
+[[example]]
+name = "cli"
+path = "examples/cli.rs"
