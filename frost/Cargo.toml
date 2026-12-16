@@ -7,9 +7,6 @@ edition = "2024"
 rust-version = "1.100"
 autobins = false
 
-[[bin]]
-name = "tui"
-path = "src/bin/tui.rs"
 
 [lib]
 crate-type = ["rlib"]
@@ -25,4 +22,3 @@ serde_json = "=1.0.157"
 sha2 = "=0.10.9"
 tempfile = "=3.27.0"
 libc = "=0.2.191"
-crossterm = "=0.29.0"

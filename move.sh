@@ -2,21 +2,46 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-for c in dlp ipc net sss storage; do
-  [ -f "$c/examples/cli.rs" ] || continue
-  if grep -q '^name = "cli"' "$c/Cargo.toml"; then
-    sed -i "s/^name = \"cli\"/name = \"$c-cli\"/" "$c/Cargo.toml"
-    echo "$c: renamed [[example]] cli -> $c-cli"
-  elif ! grep -q '^\[\[example\]\]' "$c/Cargo.toml"; then
-    printf '\n[[example]]\nname = "%s-cli"\npath = "examples/cli.rs"\n' "$c" >> "$c/Cargo.toml"
-    echo "$c: added [[example]] $c-cli"
-  else
-    echo "$c: has [[example]] but not name=\"cli\" — check manually"
-  fi
-  grep -rl 'example cli' "$c" --include='*.md' 2>/dev/null | xargs -r sed -i "s/example cli/example $c-cli/g" || true
-done
+# 1. создать demos/frost-tui
+mkdir -p demos/frost-tui/src
 
-echo "== remaining name = cli =="
-grep -rn 'name = "cli"' dlp ipc net sss storage --include=Cargo.toml || echo "none"
-echo "== example cli refs in md =="
-grep -rn 'example cli' dlp ipc net sss storage --include='*.md' 2>/dev/null || echo "none"
+# 2. перенести tui.rs
+git mv frost/src/bin/tui.rs demos/frost-tui/src/main.rs
+rmdir frost/src/bin 2>/dev/null || true
+
+# 3. Cargo.toml для демо
+cat > demos/frost-tui/Cargo.toml <<'EOF'
+[package]
+name = "frost-tui"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+frost = { path = "../../frost" }
+crossterm = "=0.29.0"
+EOF
+
+# 4. убрать [[bin]] и crossterm из frost/Cargo.toml
+python3 - <<'PY'
+from pathlib import Path
+import re
+p = Path('frost/Cargo.toml')
+text = p.read_text()
+text = re.sub(r'\n\[\[bin\]\]\nname = "tui"\npath = "src/bin/tui\.rs"\n', '\n', text)
+text = re.sub(r'^crossterm = "=0\.29\.0"\n', '', text, flags=re.M)
+p.write_text(text)
+print("frost/Cargo.toml: removed [[bin]] tui and crossterm")
+PY
+
+# 5. tui_smoke.py — в demos/frost-tui, если есть
+if [ -f frost/tests/tui_smoke.py ]; then
+  git mv frost/tests/tui_smoke.py demos/frost-tui/smoke_test.py
+fi
+
+# 6. проверить, что в frost не осталось упоминаний tui/crossterm в Cargo.toml
+echo "== frost/Cargo.toml crossterm/bin =="
+grep -n 'crossterm\|\[\[bin\]\]\|bin/tui' frost/Cargo.toml || echo "clean"
+
+echo "== demos/frost-tui =="
+ls -1 demos/frost-tui demos/frost-tui/src

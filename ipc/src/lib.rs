@@ -92,7 +92,7 @@ pub struct IpcConfig {
     /// rejected before dispatch with [`IpcError::MethodNotAllowed`].
     pub allowed_methods: Vec<String>,
     /// Optional caller-supplied 32-byte token. When `None`, a fresh token is
-    /// generated from `OsRng` at bind time.
+    /// generated from `SysRng` at bind time.
     pub token: Option<Zeroizing<[u8; 32]>>,
     /// Optional caller-supplied audit sink. When `None`, [`TracingAudit`] logs
     /// one `tracing::info!` line per RPC call.

@@ -6,7 +6,8 @@
 
 use std::{fmt, path::Path};
 
-use rand_core::{OsRng, TryRngCore};
+use rand_core::TryRng;
+use getrandom::SysRng;
 use zeroize::Zeroizing;
 
 use crate::IpcError;
@@ -17,7 +18,7 @@ pub const TOKEN_BYTES: usize = 32;
 /// Fill a byte array from the OS CSPRNG.
 pub(crate) fn random_bytes<const N: usize>() -> Result<[u8; N], IpcError> {
     let mut buf = [0u8; N];
-    let mut rng = OsRng;
+    let mut rng = SysRng;
     rng.try_fill_bytes(&mut buf)
         .map_err(|e| IpcError::Io(format!("os random generator failed: {e}")))?;
     Ok(buf)
@@ -84,7 +85,7 @@ pub fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
 pub struct AuthToken(Zeroizing<[u8; TOKEN_BYTES]>);
 
 impl AuthToken {
-    /// Generate a fresh token with `OsRng`.
+    /// Generate a fresh token with `SysRng`.
     pub fn generate() -> Result<Self, IpcError> {
         Ok(Self(Zeroizing::new(random_bytes::<TOKEN_BYTES>()?)))
     }

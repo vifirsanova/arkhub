@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Encrypted local key-value layer for «Арк»: LMDB (heed) + XChaCha20-Poly1305"
-license = "UNLICENSED"
+license = "MIT OR Apache-2.0"
 publish = false
 
 [lib]
