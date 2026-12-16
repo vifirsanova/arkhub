@@ -1,1 +1,0 @@
-/home/vector/arkhub/ark-db/target/debug/examples/web: /home/vector/arkhub/ark-db/examples/web/index.html /home/vector/arkhub/ark-db/examples/web.rs /home/vector/arkhub/ark-db/src/crypto.rs /home/vector/arkhub/ark-db/src/lib.rs /home/vector/arkhub/ark-db/src/storage.rs
