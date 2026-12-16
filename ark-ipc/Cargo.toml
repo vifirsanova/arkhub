@@ -1,6 +1,0 @@
-# Workspace root so `cargo test -p ipc` and `cargo build --release` work from here.
-# The deliverable itself is the standalone `ipc/` crate; it can also be moved into
-# any other workspace unchanged.
-[workspace]
-members = ["ipc"]
-resolver = "3"

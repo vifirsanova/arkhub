@@ -4,8 +4,8 @@ use crossterm::{
     execute,
     terminal::{self, Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen},
 };
-use frost_demo::dkg::*;
-use frost_demo::*;
+use frost::dkg::*;
+use frost::*;
 use std::{
     collections::{BTreeMap, BTreeSet},
     io::{self, Write},

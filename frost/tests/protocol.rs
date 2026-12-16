@@ -1,6 +1,6 @@
-use frost_demo::dkg::*;
-use frost_demo::refresh::*;
-use frost_demo::*;
+use frost::dkg::*;
+use frost::refresh::*;
+use frost::*;
 use rand_core::{CryptoRng, Error, RngCore};
 use std::{collections::BTreeMap, num::NonZeroU32, path::Path};
 

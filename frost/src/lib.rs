@@ -86,7 +86,7 @@ impl Identifier {
 /// One-use secret; deliberately not Clone or serializable. Upstream zeroizes on drop.
 ///
 /// ```compile_fail
-/// use frost_demo::{sign, KeyPackage, SigningNonces, SigningPackage};
+/// use frost::{sign, KeyPackage, SigningNonces, SigningPackage};
 /// fn reuse(pkg: &SigningPackage, nonce: SigningNonces, key: &KeyPackage) {
 ///     let _ = sign(pkg, nonce, key);
 ///     let _ = sign(pkg, nonce, key); // moved by the previous call
