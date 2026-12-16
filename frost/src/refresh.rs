@@ -7,8 +7,8 @@ use crate::{
     dkg::{Round1Package, Round2Package, native1, native2},
     rng::CheckedRng,
 };
-use frost::keys::dkg;
-use frost::keys::refresh as r;
+use frost_ed25519::keys::dkg;
+use frost_ed25519::keys::refresh as r;
 #[must_use]
 pub struct RefreshRound1(dkg::round1::SecretPackage);
 #[must_use]

@@ -41,9 +41,6 @@ getrandom = { version = "0.4.4", features = ["sys_rng"] }
 tempfile = "3"
 
 [[example]]
-name = "cli"
+name = "storage-cli"
 path = "examples/cli.rs"
 
-[profile.release]
-lto = "thin"
-codegen-units = 1

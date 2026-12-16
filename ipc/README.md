@@ -80,11 +80,11 @@ dependency version report.
 ## Manual example
 
 ```
-cargo run -p ipc --example cli -- serve --bind 127.0.0.1:0 \
+cargo run -p ipc --example ipc-cli -- serve --bind 127.0.0.1:0 \
     --token-file /tmp/ark.token --methods ping,echo
 # prints: bound address: 127.0.0.1:<port> / token file: /tmp/ark.token
 
-cargo run -p ipc --example cli -- client --addr 127.0.0.1:<port> \
+cargo run -p ipc --example ipc-cli -- client --addr 127.0.0.1:<port> \
     --token-file /tmp/ark.token --method echo --params '{"x":1}'
 ```
 

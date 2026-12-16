@@ -44,5 +44,5 @@ libc = "=0.2.191"
 tokio = { version = "=1.54.2", default-features = false, features = ["rt-multi-thread", "macros", "net", "sync", "time", "io-util", "signal"] }
 
 [[example]]
-name = "cli"
+name = "ipc-cli"
 path = "examples/cli.rs"

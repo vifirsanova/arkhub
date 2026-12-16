@@ -137,12 +137,12 @@ public `Storage` API, and never answers CORS preflights (API calls must carry
 
 ```sh
 K=000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f   # demo only
-cargo run --release --example cli -- put        --db /tmp/ark-cli --key-hex $K --key k1 --value "hello"
-cargo run --release --example cli -- get        --db /tmp/ark-cli --key-hex $K --key k1
-cargo run --release --example cli -- list       --db /tmp/ark-cli                 # key names, plaintext
-cargo run --release --example cli -- dump-raw   --db /tmp/ark-cli --key k1        # nonce | ciphertext | tag
-cargo run --release --example cli -- tamper-raw --db /tmp/ark-cli --key k1        # flip byte 24 → get now fails
-cargo run --release --example cli -- delete     --db /tmp/ark-cli --key-hex $K --key k1
+cargo run --release --example storage-cli -- put        --db /tmp/ark-cli --key-hex $K --key k1 --value "hello"
+cargo run --release --example storage-cli -- get        --db /tmp/ark-cli --key-hex $K --key k1
+cargo run --release --example storage-cli -- list       --db /tmp/ark-cli                 # key names, plaintext
+cargo run --release --example storage-cli -- dump-raw   --db /tmp/ark-cli --key k1        # nonce | ciphertext | tag
+cargo run --release --example storage-cli -- tamper-raw --db /tmp/ark-cli --key k1        # flip byte 24 → get now fails
+cargo run --release --example storage-cli -- delete     --db /tmp/ark-cli --key-hex $K --key k1
 ```
 
 Exit codes: `0` success · `1` not found · `2` error.

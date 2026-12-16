@@ -3,7 +3,7 @@
 //! and MUST use confidential authenticated channels. Neither is provided here.
 use super::*;
 use crate::rng::CheckedRng;
-use frost::keys::dkg as d;
+use frost_ed25519::keys::dkg as d;
 
 /// Secret state. No Clone; inner package implements ZeroizeOnDrop.
 #[must_use]
@@ -16,10 +16,10 @@ pub struct Round2Secret {
 }
 pub type Round1Package = d::round1::Package;
 pub type Round2Package = d::round2::Package;
-fn raw1(m: &BTreeMap<Identifier, Round1Package>) -> BTreeMap<frost::Identifier, Round1Package> {
+fn raw1(m: &BTreeMap<Identifier, Round1Package>) -> BTreeMap<frost_ed25519::Identifier, Round1Package> {
     m.iter().map(|(i, p)| (i.0, p.clone())).collect()
 }
-fn raw2(m: &BTreeMap<Identifier, Round2Package>) -> BTreeMap<frost::Identifier, Round2Package> {
+fn raw2(m: &BTreeMap<Identifier, Round2Package>) -> BTreeMap<frost_ed25519::Identifier, Round2Package> {
     m.iter().map(|(i, p)| (i.0, p.clone())).collect()
 }
 
@@ -65,12 +65,12 @@ pub fn dkg_part3(
 }
 pub(crate) fn native1(
     m: &BTreeMap<Identifier, Round1Package>,
-) -> BTreeMap<frost::Identifier, Round1Package> {
+) -> BTreeMap<frost_ed25519::Identifier, Round1Package> {
     raw1(m)
 }
 pub(crate) fn native2(
     m: &BTreeMap<Identifier, Round2Package>,
-) -> BTreeMap<frost::Identifier, Round2Package> {
+) -> BTreeMap<frost_ed25519::Identifier, Round2Package> {
     raw2(m)
 }
 impl zeroize::ZeroizeOnDrop for Round1Secret {}

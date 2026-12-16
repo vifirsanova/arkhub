@@ -1,0 +1,24 @@
+[workspace]
+resolver = "3"
+members = ["frost", "sss", "storage", "dlp", "ipc", "net"]
+exclude = ["demos"]
+
+# [patch.crates-io] from net/Cargo.toml, lifted to the workspace root.
+# Cargo only honors [patch] from the root manifest of a workspace.
+[patch.crates-io]
+# Minimal feature-only patch: libp2p-core 0.44.0 normally enables
+# libp2p-identity/ed25519 for its own test helpers, which would pull in
+# ed25519-dalek -> curve25519-dalek. No source/API changes are needed.
+libp2p-core = { path = "net/vendor/libp2p-core" }
+# libp2p 0.57.1's SwarmBuilder helper calls generate_ed25519(). The patched
+# identity crate maps that helper to generate_ecdsa() when the ed25519 feature
+# is absent; no Ed25519 code or curve25519-dalek is linked.
+libp2p-identity = { path = "net/vendor/libp2p-identity" }
+# libp2p 0.57.1's `tokio` feature has weak references that still put unused
+# optional DNS/mDNS/TCP/TLS/UPnP crates into Cargo.lock. This feature-only
+# patch keeps `quic` + `tokio` and removes those unneeded dependency entries.
+libp2p = { path = "net/vendor/libp2p" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

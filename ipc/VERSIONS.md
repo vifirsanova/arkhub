@@ -59,5 +59,5 @@ out of this workspace. After changing dependencies, refresh it with
 | `cd ipc && cargo audit` | **0 vulnerabilities**, 0 warnings (1645 RustSec advisories / 59 locked crates) |
 | `cargo +1.88.0 check -p ipc --lib` | clean on rustc 1.88.0 (declared MSRV) |
 | `cargo +1.88.0 test -p ipc --lib` | 14/14 unit tests pass on rustc 1.88.0 |
-| `cargo run -p ipc --example cli -- serve/client …` | auth + JSON-RPC round trip, allowlist denial (`-32001`), and 403 on forbidden Origin all verified |
+| `cargo run -p ipc --example ipc-cli -- serve/client …` | auth + JSON-RPC round trip, allowlist denial (`-32001`), and 403 on forbidden Origin all verified |
 | Forbidden crates in `Cargo.lock` | none (`frost-ed25519`, `curve25519-dalek`, `shamir_share`, `heed`, `libp2p`) |

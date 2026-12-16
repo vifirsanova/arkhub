@@ -125,7 +125,7 @@ Origin, or Host**.
 | Formatting | `cargo fmt --all -- --check` | clean |
 | Dependencies | `cd ipc && cargo audit` | **0 vulnerabilities**, 0 warnings (1645 RustSec advisories / 59 locked crates) |
 | Declared MSRV | `cargo +1.88.0 check -p ipc --lib`, `cargo +1.88.0 test -p ipc --lib` | clean; 14/14 unit tests pass on rustc 1.88.0 |
-| Example | `cargo run -p ipc --example cli -- serve/client …` | auth + JSON-RPC round trip; `-32001` on disallowed method; HTTP 403 on forbidden Origin |
+| Example | `cargo run -p ipc --example ipc-cli -- serve/client …` | auth + JSON-RPC round trip; `-32001` on disallowed method; HTTP 403 on forbidden Origin |
 
 ## Residual risks / caller responsibilities
 

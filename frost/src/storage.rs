@@ -64,7 +64,7 @@ pub fn decode_key_package(bytes: &[u8]) -> Result<(KeyPackage, Identifier, u64),
     if key.identifier() != &id.0 {
         return Err(FrostError::IdentifierMismatch);
     }
-    let derived = frost::keys::VerifyingShare::from(*key.signing_share());
+    let derived = frost_ed25519::keys::VerifyingShare::from(*key.signing_share());
     if &derived != key.verifying_share() || *key.min_signers() < 2 {
         return Err(FrostError::InvalidKeyFile);
     }

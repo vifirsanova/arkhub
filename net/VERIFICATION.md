@@ -82,19 +82,19 @@ libp2p-noise, libp2p-kad, libp2p-mdns, libp2p-relay
 All exited 0 and required no real network:
 
 ```text
-cargo run --quiet --example cli -- config-check --file examples/signed-config.json --pubkey deadbeef
+cargo run --quiet --example net-cli -- config-check --file examples/signed-config.json --pubkey deadbeef
   DEMO ONLY: verifier accepts ALL signatures; --pubkey is only hex-validated
   priority: [direct_quic, web_tunnel]
   health: interval_seconds=30, failure_threshold=3, cool_down_seconds=60, ...
   vpn: outbound_interface=None, require_vpn_interface=None, effective_outbound_interface=None
 
-cargo run --quiet --example cli -- failover-demo
+cargo run --quiet --example net-cli -- failover-demo
   attempts 1-2: direct_quic failure 1/3, 2/3
   attempt 3: direct_quic marked down; cooldown=2000ms; selected web_tunnel
   attempt 4: skipped direct_quic during cooldown; selected web_tunnel
   clock +2100ms: direct_quic cooldown expired; selected direct_quic
 
-cargo run --quiet --example cli -- vpn-check --interface lo
+cargo run --quiet --example net-cli -- vpn-check --interface lo
   interface lo: exists+up
   SO_BINDTODEVICE supported on this OS: true
 ```

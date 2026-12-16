@@ -55,7 +55,7 @@ pub fn commit_persistent(
     path: &Path,
 ) -> Result<(SigningNonces, SigningCommitments), FrostError> {
     let mut checked = CheckedRng::new(rng);
-    let (n, c) = frost::round1::commit(key.signing_share(), &mut checked);
+    let (n, c) = frost_ed25519::round1::commit(key.signing_share(), &mut checked);
     if checked.failed {
         return Err(FrostError::EntropyFailure);
     }

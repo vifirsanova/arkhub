@@ -73,9 +73,9 @@ Guided tours and the CLI reference: [`INSTRUCTIONS.md`](INSTRUCTIONS.md).
 
 ```sh
 K=000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f   # demo only!
-cargo run --example cli -- put        --db ./demo-db --key-hex $K --key k1 --value "hello"
-cargo run --example cli -- get        --db ./demo-db --key-hex $K --key k1
-cargo run --example cli -- list       --db ./demo-db                   # key names, plaintext
-cargo run --example cli -- dump-raw   --db ./demo-db --key k1          # ciphertext, no key needed
-cargo run --example cli -- tamper-raw --db ./demo-db --key k1          # flip one byte → get fails
+cargo run --example storage-cli -- put        --db ./demo-db --key-hex $K --key k1 --value "hello"
+cargo run --example storage-cli -- get        --db ./demo-db --key-hex $K --key k1
+cargo run --example storage-cli -- list       --db ./demo-db                   # key names, plaintext
+cargo run --example storage-cli -- dump-raw   --db ./demo-db --key k1          # ciphertext, no key needed
+cargo run --example storage-cli -- tamper-raw --db ./demo-db --key k1          # flip one byte → get fails
 ```

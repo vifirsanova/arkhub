@@ -64,9 +64,9 @@ cargo build --release
 cargo test
 cargo audit
 
-cargo run --example cli -- config-check --file examples/signed-config.json --pubkey deadbeef
-cargo run --example cli -- failover-demo
-cargo run --example cli -- vpn-check --interface wg0
+cargo run --example net-cli -- config-check --file examples/signed-config.json --pubkey deadbeef
+cargo run --example net-cli -- failover-demo
+cargo run --example net-cli -- vpn-check --interface wg0
 ```
 
 Manual T10 (real local WSS listener with self-signed cert):
@@ -75,7 +75,7 @@ Manual T10 (real local WSS listener with self-signed cert):
 NET_WEBTUNNEL_WSS_URL=wss://127.0.0.1:8443 \
   cargo test --test webtunnel_tests -- --ignored
 # or
-cargo run --example cli -- webtunnel-tls-verify-off --url wss://127.0.0.1:8443
+cargo run --example net-cli -- webtunnel-tls-verify-off --url wss://127.0.0.1:8443
 ```
 
 Real QUIC connection is also manual: run a separate libp2p QUIC listener and put its caller-owned bootstrapping multiaddr in a signed config. No automated test needs real network access.

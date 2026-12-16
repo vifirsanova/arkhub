@@ -2,7 +2,7 @@
 //! DKG and refresh require consistent authenticated broadcast in round 1 and
 //! confidential authenticated per-recipient channels in round 2.
 //! Keep participant secrets, channel keys, nonce registry, and epoch durable.
-use frost_ed25519 as frost;
+use frost_ed25519;
 use rand_core::{CryptoRng, RngCore};
 use std::{collections::BTreeMap, path::Path};
 use thiserror::Error;
@@ -19,10 +19,10 @@ pub use storage::{
     save_key_package, save_key_package_epoch,
 };
 
-pub type KeyPackage = frost::keys::KeyPackage;
-pub type PublicKeyPackage = frost::keys::PublicKeyPackage;
-pub type SigningCommitments = frost::round1::SigningCommitments;
-pub type VerifyingKey = frost::VerifyingKey;
+pub type KeyPackage = frost_ed25519::keys::KeyPackage;
+pub type PublicKeyPackage = frost_ed25519::keys::PublicKeyPackage;
+pub type SigningCommitments = frost_ed25519::round1::SigningCommitments;
+pub type VerifyingKey = frost_ed25519::VerifyingKey;
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum FrostError {
@@ -55,7 +55,7 @@ pub enum FrostError {
     #[error("FROST error: {0}")]
     Protocol(String),
 }
-fn protocol(e: frost::Error) -> FrostError {
+fn protocol(e: frost_ed25519::Error) -> FrostError {
     FrostError::Protocol(e.to_string())
 }
 fn io_err(e: std::io::Error) -> FrostError {
@@ -63,11 +63,11 @@ fn io_err(e: std::io::Error) -> FrostError {
 }
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Identifier(pub(crate) frost::Identifier);
+pub struct Identifier(pub(crate) frost_ed25519::Identifier);
 impl TryFrom<u16> for Identifier {
     type Error = FrostError;
     fn try_from(value: u16) -> Result<Self, Self::Error> {
-        frost::Identifier::try_from(value)
+        frost_ed25519::Identifier::try_from(value)
             .map(Self)
             .map_err(|_| FrostError::InvalidIdentifier)
     }
@@ -77,7 +77,7 @@ impl Identifier {
         self.0.serialize()
     }
     pub fn deserialize(value: &[u8]) -> Result<Self, FrostError> {
-        frost::Identifier::deserialize(value)
+        frost_ed25519::Identifier::deserialize(value)
             .map(Self)
             .map_err(|_| FrostError::InvalidIdentifier)
     }
@@ -93,7 +93,7 @@ impl Identifier {
 /// }
 /// ```
 #[must_use]
-pub struct SigningNonces(pub(crate) frost::round1::SigningNonces);
+pub struct SigningNonces(pub(crate) frost_ed25519::round1::SigningNonces);
 impl SigningNonces {
     pub fn commitments(&self) -> SigningCommitments {
         (&self.0).into()
@@ -102,13 +102,13 @@ impl SigningNonces {
 
 #[must_use]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct SignatureShare(pub(crate) frost::round2::SignatureShare);
+pub struct SignatureShare(pub(crate) frost_ed25519::round2::SignatureShare);
 impl SignatureShare {
     pub fn serialize(&self) -> Vec<u8> {
         self.0.serialize()
     }
     pub fn deserialize(bytes: &[u8]) -> Result<Self, FrostError> {
-        frost::round2::SignatureShare::deserialize(bytes)
+        frost_ed25519::round2::SignatureShare::deserialize(bytes)
             .map(Self)
             .map_err(protocol)
     }
@@ -122,10 +122,10 @@ impl AsRef<[u8]> for Signature {
     }
 }
 
-pub struct SigningPackage(pub(crate) frost::SigningPackage);
+pub struct SigningPackage(pub(crate) frost_ed25519::SigningPackage);
 impl SigningPackage {
     pub fn new(commitments: BTreeMap<Identifier, SigningCommitments>, message: &[u8]) -> Self {
-        Self(frost::SigningPackage::new(
+        Self(frost_ed25519::SigningPackage::new(
             commitments.into_iter().map(|(id, c)| (id.0, c)).collect(),
             message,
         ))
@@ -141,7 +141,7 @@ pub fn sign(
     if package.0.signing_commitment(key.identifier()).is_none() {
         return Err(FrostError::MissingCommitment);
     }
-    frost::round2::sign(&package.0, &nonces.0, key)
+    frost_ed25519::round2::sign(&package.0, &nonces.0, key)
         .map(SignatureShare)
         .map_err(protocol)
 }
@@ -180,7 +180,7 @@ pub fn aggregate(
         .map_err(|_| FrostError::InvalidSignatureShare { identifier: id })?;
         raw.insert(id.0, share.0);
     }
-    let sig = frost::aggregate(&package.0, &raw, public).map_err(protocol)?;
+    let sig = frost_ed25519::aggregate(&package.0, &raw, public).map_err(protocol)?;
     let bytes: [u8; 64] = sig
         .serialize()
         .map_err(protocol)?
