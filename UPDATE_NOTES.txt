@@ -1,0 +1,20 @@
+ArkHub flat-layout update + core-demo
+
+Full source snapshot based on dd39de4d19a624fb286c600d2fc8ba262a7c4805,
+including the flat workspace migration, the core crate, and demos/core-demo.
+Extract the top-level `arkhub/` directory. Git metadata and generated
+build/cache directories are omitted. The demos/ source tree is included, but
+Cargo.toml keeps demos excluded from the root workspace; core-demo is its own
+standalone workspace.
+
+Run the visualizer:
+  cd arkhub/demos/core-demo
+  cargo run
+  # or ./run.sh
+
+The server prints an http://127.0.0.1:<port> URL. It binds only to loopback.
+For details and curl examples see demos/core-demo/README.md and AUDIT.md.
+
+The core-demo is a local mock/test visualization only: not production, not real
+QUIC/WSS, and not VPN verification. Its K_session field is a display fingerprint,
+not raw Noise AEAD key material.

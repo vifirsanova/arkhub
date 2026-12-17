@@ -1,0 +1,31 @@
+[package]
+name = "core-demo"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Standalone localhost visualizer for the Ark protocol core"
+
+# This demo is intentionally an independent package under the repository's
+# excluded demos/ directory.
+[workspace]
+resolver = "3"
+
+[dependencies]
+core = { path = "../../core" }
+rand = "=0.10.5"
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+serde_json_canonicalizer = "=0.4.1"
+sha2 = "=0.11.3"
+zeroize = "=1.9.2"
+tokio = { version = "=1.54.2", default-features = false, features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
+tokio-tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake"] }
+
+# Root-workspace patches are not inherited by an excluded standalone crate.
+# Mirror them here so net's locked dependency graph uses the same local shims.
+[patch.crates-io]
+libp2p-core = { path = "../../net/vendor/libp2p-core" }
+libp2p-identity = { path = "../../net/vendor/libp2p-identity" }
+libp2p = { path = "../../net/vendor/libp2p" }

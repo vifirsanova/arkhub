@@ -1,6 +1,14 @@
 [workspace]
 resolver = "3"
-members = ["frost", "sss", "storage", "dlp", "ipc", "net"]
+members = [
+    "frost",
+    "sss",
+    "storage",
+    "dlp",
+    "ipc",
+    "net",
+    "core",
+]
 exclude = ["demos"]
 
 # [patch.crates-io] from net/Cargo.toml, lifted to the workspace root.

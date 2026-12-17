@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Ark Core · protocol visualizer</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d17;
+      --panel: #111a2a;
+      --panel-2: #0d1523;
+      --line: #223049;
+      --text: #e8eef8;
+      --muted: #91a0b8;
+      --mint: #64e6bf;
+      --blue: #8db8ff;
+      --amber: #f0c878;
+      --green: #6ce0a7;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 78% -10%, rgba(58, 105, 178, .22), transparent 42%),
+        radial-gradient(ellipse at 0% 38%, rgba(43, 153, 123, .12), transparent 35%),
+        var(--bg);
+      font-family: var(--sans);
+    }
+    .shell { width: min(1100px, calc(100% - 32px)); margin: 0 auto; padding: 30px 0 56px; }
+    .topline { display: flex; align-items: center; gap: 10px; color: var(--mint); font: 700 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+    .mark { display: inline-grid; place-items: center; width: 27px; height: 27px; border: 1px solid rgba(100,230,191,.5); border-radius: 8px; font-size: 12px; }
+    header { padding: 25px 0 24px; }
+    h1 { margin: 0; font-size: clamp(34px, 5.5vw, 60px); letter-spacing: -.055em; line-height: 1.02; font-weight: 720; }
+    h1 span { color: var(--mint); }
+    .lead { max-width: 700px; margin: 16px 0 0; color: #b6c2d3; font-size: 16px; line-height: 1.65; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; padding: 18px; background: rgba(17,26,42,.88); border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 18px 60px rgba(0,0,0,.22); }
+    .field { display: grid; gap: 7px; min-width: 112px; }
+    .field label { color: var(--muted); font: 600 11px var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+    input { width: 100%; padding: 11px 12px; color: var(--text); background: #0a1220; border: 1px solid #30415e; border-radius: 9px; font: 600 15px var(--mono); }
+    input:focus { outline: 2px solid rgba(100,230,191,.4); border-color: var(--mint); }
+    button { cursor: pointer; border: 0; border-radius: 9px; padding: 12px 18px; color: #062118; background: var(--mint); font: 750 13px var(--sans); transition: transform .16s ease, filter .16s ease; }
+    button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    button:disabled { cursor: wait; opacity: .65; transform: none; }
+    .status { margin-left: auto; min-width: 190px; align-self: center; color: var(--muted); font: 12px var(--mono); text-align: right; }
+    .status.running { color: var(--amber); }
+    .status.success { color: var(--green); }
+    .status.error { color: #ff8989; }
+    .notice { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0 24px; padding: 14px 16px; color: #d8c391; background: rgba(74,55,20,.24); border: 1px solid rgba(240,200,120,.24); border-radius: 12px; font-size: 12px; line-height: 1.6; }
+    .notice b { flex: 0 0 auto; color: var(--amber); font-family: var(--mono); }
+    .section-label { display: flex; justify-content: space-between; align-items: baseline; margin: 28px 2px 12px; color: var(--muted); font: 700 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+    #steps { display: grid; gap: 11px; }
+    .empty { padding: 34px 22px; border: 1px dashed #32415a; border-radius: 14px; color: var(--muted); text-align: center; line-height: 1.7; }
+    .step { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 14px; padding: 17px; background: linear-gradient(135deg, rgba(17,26,42,.96), rgba(13,21,35,.96)); border: 1px solid var(--line); border-radius: 13px; animation: arrive .28s ease both; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .step-index { display: grid; place-items: start center; padding-top: 2px; color: #657894; font: 700 12px var(--mono); }
+    .step-main { min-width: 0; }
+    .step-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .step h2 { margin: 0; font-size: 15px; letter-spacing: -.015em; }
+    .badge { margin-left: auto; padding: 4px 8px; color: var(--green); background: rgba(108,224,167,.1); border: 1px solid rgba(108,224,167,.22); border-radius: 999px; font: 700 10px var(--mono); letter-spacing: .08em; }
+    .summary { margin: 7px 0 0; color: #a9b7ca; font-size: 12px; line-height: 1.55; }
+    details { margin-top: 11px; border-top: 1px solid rgba(49,65,92,.6); }
+    summary { width: fit-content; padding: 10px 0 2px; color: var(--blue); cursor: pointer; font: 600 11px var(--mono); }
+    pre { max-height: 350px; overflow: auto; margin: 10px 0 0; padding: 14px; color: #c6d8ec; background: #070c14; border: 1px solid #1a2940; border-radius: 9px; font: 11px/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+    footer { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 24px; padding-top: 15px; color: #71819b; border-top: 1px solid rgba(34,48,73,.7); font: 10px var(--mono); }
+    @media (max-width: 640px) {
+      .shell { width: min(100% - 22px, 1100px); padding-top: 18px; }
+      .toolbar { align-items: stretch; }
+      .field { flex: 1; min-width: 88px; }
+      button { width: 100%; }
+      .status { width: 100%; margin: 0; text-align: left; }
+      .step { grid-template-columns: 28px minmax(0,1fr); gap: 9px; padding: 13px; }
+      .notice { display: block; }
+      .notice b { display: block; margin-bottom: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topline"><span class="mark">A</span> Ark · protocol core / local visualizer</div>
+    <header>
+      <h1>Trust, traced<br><span>step by step.</span></h1>
+      <p class="lead">Запусти полный локальный сценарий: Noise XX → FROST DKG → подпись ProtocolMessage → зашифрованный Storage и ожидаемые отказы.</p>
+    </header>
+
+    <form class="toolbar" id="run-form">
+      <div class="field">
+        <label for="n">Participants · n</label>
+        <input id="n" name="n" type="number" min="3" max="8" value="5" required>
+      </div>
+      <div class="field">
+        <label for="k">Threshold · k</label>
+        <input id="k" name="k" type="number" min="2" max="8" value="3" required>
+      </div>
+      <button id="run-button" type="submit">Запустить сценарий</button>
+      <div id="status" class="status" role="status" aria-live="polite">Ожидает запуска</div>
+    </form>
+
+    <div class="notice"><b>DEMO ONLY</b><span>Только локальный mock/test-сценарий. Это не production, не реальный QUIC/WSS и не VPN. K_session preview — диагностический fingerprint, не сырой ключ Noise AEAD.</span></div>
+
+    <div class="section-label"><span>Protocol trace</span><span id="step-count">0 steps</span></div>
+    <main id="steps" aria-live="polite">
+      <div class="empty">Настрой n и k, затем нажми «Запустить сценарий». Сервер слушает только 127.0.0.1.</div>
+    </main>
+
+    <footer>
+      <span>core-demo · std::net::TcpListener · 127.0.0.1:0</span>
+      <span>Без CDN, внешних API и production-транспорта</span>
+    </footer>
+  </div>
+  <script>
+    "use strict";
+    const form = document.getElementById("run-form");
+    const nField = document.getElementById("n");
+    const kField = document.getElementById("k");
+    const button = document.getElementById("run-button");
+    const statusBox = document.getElementById("status");
+    const stepsRoot = document.getElementById("steps");
+    const stepCount = document.getElementById("step-count");
+
+    function setStatus(text, kind = "") {
+      statusBox.textContent = text;
+      statusBox.className = `status ${kind}`.trim();
+    }
+
+    function renderSteps(steps) {
+      stepsRoot.replaceChildren();
+      stepCount.textContent = `${steps.length} steps`;
+      steps.forEach((item, index) => {
+        const article = document.createElement("article");
+        article.className = "step";
+
+        const number = document.createElement("div");
+        number.className = "step-index";
+        number.textContent = String(index + 1).padStart(2, "0");
+
+        const main = document.createElement("div");
+        main.className = "step-main";
+        const head = document.createElement("div");
+        head.className = "step-head";
+        const title = document.createElement("h2");
+        title.textContent = item.title;
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = item.ok ? "OK" : "FAILED";
+        head.append(title, badge);
+
+        const summary = document.createElement("p");
+        summary.className = "summary";
+        summary.textContent = item.summary;
+        main.append(head, summary);
+
+        const details = document.createElement("details");
+        const detailsLabel = document.createElement("summary");
+        detailsLabel.textContent = "Показать данные шага";
+        const pre = document.createElement("pre");
+        pre.textContent = JSON.stringify(item.details, null, 2);
+        details.append(detailsLabel, pre);
+        main.append(details);
+
+        article.append(number, main);
+        stepsRoot.append(article);
+      });
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const n = Number(nField.value);
+      const k = Number(kField.value);
+      if (!Number.isInteger(n) || !Number.isInteger(k) || n < 3 || n > 8 || k < 2 || k > n) {
+        setStatus("Проверь диапазон: 3 ≤ n ≤ 8, 2 ≤ k ≤ n", "error");
+        return;
+      }
+      button.disabled = true;
+      setStatus("Выполняю Noise + DKG + FROST…", "running");
+      stepCount.textContent = "running";
+      try {
+        const response = await fetch("/api/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ n, k }),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        renderSteps(data.steps);
+        setStatus(data.all_ok ? "ALL OK · all checks passed" : "Scenario finished with failures", data.all_ok ? "success" : "error");
+      } catch (error) {
+        stepsRoot.replaceChildren();
+        const failure = document.createElement("div");
+        failure.className = "empty";
+        failure.textContent = `Сценарий не завершился: ${error.message}`;
+        stepsRoot.append(failure);
+        stepCount.textContent = "error";
+        setStatus("Сценарий завершился с ошибкой", "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
